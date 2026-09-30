@@ -1,0 +1,782 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Dola AI Watermark Remover Online | DigVibes</title>
+  <meta name="description" content="Remove visible Dola AI watermarks from videos and images locally in your browser. Preview results and export directly without uploads.">
+  <link rel="canonical" href="https://digvibes.com/dola-ai-watermark-remover/">
+  <meta property="og:title" content="Dola AI Watermark Remover Online | DigVibes">
+  <meta property="og:description" content="Remove visible Dola AI watermarks from videos and images locally in your browser. Preview results and export. Free, no account required.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://digvibes.com/dola-ai-watermark-remover/">
+  <meta name="theme-color" content="#111e2a">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='11' fill='%23c7fb69'/%3E%3Cpath d='M11 11h9a9 9 0 0 1 0 18h-9V11Zm6 6v6h3a3 3 0 0 0 0-6h-3Z' fill='%2313202b'/%3E%3C/svg%3E">
+  
+  <style>
+    :root {
+      --bg: #0b1118;
+      --surface: #111e2a;
+      --panel: #162635;
+      --border: #1c2e3d;
+      --border-focus: #24384a;
+      --lime: #c7fb69;
+      --text: #f0f4f8;
+      --muted: #7d93a6;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.5;
+    }
+    a { color: inherit; text-decoration: none; }
+    .skip {
+      position: absolute;
+      top: -100px;
+      left: 16px;
+      background: var(--lime);
+      color: #111e2a;
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-weight: 700;
+      z-index: 100;
+    }
+    .skip:focus { top: 16px; }
+
+    /* Header */
+    header {
+      height: 70px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 clamp(16px, 4vw, 40px);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 20px;
+      letter-spacing: -0.5px;
+    }
+    .brandmark {
+      background: var(--lime);
+      color: #111e2a;
+      width: 28px;
+      height: 28px;
+      display: grid;
+      place-items: center;
+      border-radius: 8px;
+      font-size: 16px;
+    }
+    .brand span { color: var(--lime); }
+    header nav {
+      display: flex;
+      gap: 22px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+    header nav a:hover { color: #fff; }
+    .navnote {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Container */
+    .workspace {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+    .intro {
+      text-align: center;
+      margin: 35px 0 25px;
+    }
+    .intro .eyebrow {
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--lime);
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .intro h1 {
+      font-size: clamp(32px, 5vw, 54px);
+      letter-spacing: -1.5px;
+      line-height: 1.08;
+      margin: 0 0 16px;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .intro h1 em {
+      color: var(--lime);
+      font-style: normal;
+      display: block;
+    }
+    .intro p {
+      color: var(--muted);
+      font-size: clamp(14px, 2vw, 16px);
+      max-width: 540px;
+      margin: 0 auto 20px;
+      line-height: 1.5;
+    }
+    .trust {
+      display: flex;
+      justify-content: center;
+      gap: clamp(12px, 3vw, 24px);
+      font-size: 12px;
+      color: var(--muted);
+      flex-wrap: wrap;
+    }
+    .trust span { color: #b5c7d3; }
+
+    /* Studio Card */
+    .studio {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: clamp(18px, 3vw, 28px);
+      box-shadow: 0 12px 40px rgba(0,0,0,0.45);
+      margin-bottom: 25px;
+      width: 100%;
+    }
+    .studiohead {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 14px;
+      margin-bottom: 22px;
+      font-size: 11px;
+      letter-spacing: 1px;
+      color: var(--muted);
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .studiohead .local {
+      color: var(--lime);
+      font-weight: 600;
+    }
+
+    /* Dropzone */
+    .dropzone {
+      border: 2px dashed var(--border-focus);
+      background: rgba(17, 30, 42, 0.4);
+      border-radius: 14px;
+      padding: clamp(32px, 6vw, 48px) 16px;
+      text-align: center;
+      transition: border-color .2s;
+    }
+    .dropzone.dragover {
+      border-color: var(--lime);
+      background: rgba(199, 251, 105, 0.04);
+    }
+    .uploadicon {
+      width: 48px;
+      height: 48px;
+      margin: 0 auto 14px;
+      background: rgba(199, 251, 105, 0.12);
+      color: var(--lime);
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      font-weight: 700;
+    }
+    .dropzone h2 {
+      font-size: clamp(20px, 3.5vw, 24px);
+      margin: 0 0 6px;
+      color: var(--text);
+      letter-spacing: -0.5px;
+    }
+    .dropzone p {
+      color: var(--muted);
+      font-size: 13px;
+      margin: 0 0 20px;
+    }
+    .dropzone small {
+      display: block;
+      color: #637789;
+      font-size: 11px;
+      margin-top: 14px;
+    }
+
+    /* Action Buttons */
+    .primary {
+      background: var(--lime);
+      color: #111e2a;
+      border: 1px solid var(--lime);
+      border-radius: 10px;
+      padding: 12px 24px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform .15s, opacity .2s;
+    }
+    .primary:hover:not(:disabled) {
+      transform: translateY(-1px);
+      opacity: 0.95;
+    }
+    .primary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      background: #475a36;
+      border-color: #475a36;
+      color: #8b9d80;
+    }
+    .btn-action-cancel {
+      color: #ff7b72;
+      background: transparent;
+      border: none;
+      font-size: 13px;
+      cursor: pointer;
+      padding: 8px 12px;
+      font-weight: 600;
+    }
+    .btn-action-cancel:hover { text-decoration: underline; }
+    .btn-action-replace {
+      color: var(--muted);
+      background: transparent;
+      border: none;
+      font-size: 13px;
+      cursor: pointer;
+      padding: 8px 12px;
+    }
+    .btn-action-replace:hover { color: var(--text); }
+
+    /* Editor Stage */
+    .editor-box { margin-top: 15px; }
+    .stage-wrapper {
+      position: relative;
+      background: #080d12;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      min-height: 220px;
+    }
+    .stage-wrapper canvas {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      cursor: crosshair;
+    }
+    .stage-label {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      font-size: 10px;
+      background: rgba(11, 17, 24, 0.85);
+      border-radius: 5px;
+      padding: 3px 8px;
+      color: var(--lime);
+      pointer-events: none;
+      font-weight: 600;
+    }
+    .meta-strip {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 11px;
+      padding: 8px 0;
+      overflow: hidden;
+    }
+    .timeline-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 0;
+    }
+    .timeline-bar input[type=range] {
+      flex: 1;
+      accent-color: var(--lime);
+    }
+    
+    /* Control Panel */
+    .panel-controls {
+      background: var(--panel);
+      border: 1px solid var(--border-focus);
+      border-radius: 12px;
+      padding: 16px;
+      margin-top: 14px;
+    }
+    .control-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .panel-controls label {
+      display: block;
+      color: var(--text);
+      font-size: 11px;
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+    .panel-controls select, .panel-controls input[type=number] {
+      background: var(--surface);
+      border: 1px solid var(--border-focus);
+      color: #fff;
+      border-radius: 6px;
+      padding: 8px 10px;
+      width: 100%;
+      font-size: 12px;
+    }
+    .coords-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+    .hint-text {
+      color: var(--muted);
+      font-size: 10px;
+      line-height: 1.35;
+      margin: 4px 0 8px;
+    }
+    .checkbox-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin: 12px 0 14px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .checkbox-row label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      font-weight: normal;
+    }
+    .checkbox-row input { accent-color: var(--lime); }
+    .button-action-strip {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+    .download-success-msg {
+      margin-top: 16px;
+      padding: 14px 18px;
+      border-radius: 10px;
+      background: rgba(199, 251, 105, 0.1);
+      border: 1px solid rgba(199, 251, 105, 0.3);
+      color: var(--lime);
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .download-success-msg a {
+      color: #111e2a;
+      background: var(--lime);
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 12px;
+    }
+    progress {
+      width: 100%;
+      height: 6px;
+      accent-color: var(--lime);
+    }
+    .studiobottom {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 11px;
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+      margin-top: 20px;
+    }
+    .workspacefoot {
+      text-align: center;
+      font-size: 12px;
+      color: #637789;
+      margin-bottom: 40px;
+    }
+    .workspacefoot a { color: var(--muted); text-decoration: underline; }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 30px clamp(16px, 4vw, 40px);
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+    footer nav {
+      display: flex;
+      gap: 16px;
+    }
+    footer nav a:hover { color: #fff; }
+
+    @media (max-width: 650px) {
+      header nav, .navnote { display: none; }
+      .coords-grid { grid-template-columns: 1fr 1fr; }
+      .button-action-strip { flex-direction: column; align-items: stretch; }
+      footer { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body data-tool="dola">
+  <a class="skip" href="#tool">Skip to editor</a>
+
+  <header>
+    <a class="brand" href="https://digvibes.com/" aria-label="DigVibes home"><span class="brandmark">d.</span>dig<span>vibes</span></a>
+    <nav aria-label="Main navigation">
+      <a href="https://digvibes.com/">Image remover</a>
+      <a href="https://digvibes.com/veo-watermark-remover/">Video remover</a>
+      <a href="https://digvibes.com/tools/">All tools</a>
+    </nav>
+    <span class="navnote">Your everyday creative toolkit.</span>
+  </header>
+
+  <main id="main">
+    <section class="workspace">
+      <div class="intro">
+        <div class="eyebrow"><span class="tinycross">✳</span> LESS DISTRACTION. MORE CREATION.</div>
+        <h1>Dola AI video &amp; image<br><em>watermark remover.</em></h1>
+        <p>Clean up visible Dola AI marks on your videos and images. Process locally, preview your result, and export cleanly directly in your browser.</p>
+        <div class="trust">
+          <span>✓ Free to use</span>
+          <span>✓ No sign-up</span>
+          <span>✓ On-device processing</span>
+        </div>
+      </div>
+
+      <div class="studio" id="tool">
+        <div class="studiohead">
+          <span>THE CLEANUP STUDIO (DOLA AI)</span>
+          <span class="local">↳ Your files stay with you</span>
+        </div>
+
+        <div class="dropzone" id="dropzone">
+          <div class="uploadicon" aria-hidden="true">↑</div>
+          <h2>Drop your Dola video or image here</h2>
+          <p>One small step to a cleaner canvas.</p>
+          <button class="primary" id="choose" type="button">Choose a file <span>↗</span></button>
+          <input hidden id="file" type="file" accept="video/mp4,video/webm,video/quicktime,image/png,image/jpeg,image/webp">
+          <small>MP4, WebM, MOV · PNG, JPG, WebP · up to 200 MB</small>
+        </div>
+
+        <div id="editor" class="editor-box" hidden>
+          <div class="stage-wrapper" id="stage">
+            <canvas id="preview" width="960" height="540"></canvas>
+            <label id="view-label" class="stage-label">EDITED PREVIEW · DRAG TO SELECT</label>
+          </div>
+          <div class="meta-strip">
+            <span id="filename" style="font-weight:600;"></span>
+            <span id="dimensions"></span>
+          </div>
+          <div id="timeline" class="timeline-bar">
+            <button class="textbutton" id="play" type="button" style="color:#c7fb69; font-weight:700; cursor:pointer; background:none; border:none;">Play ▶</button>
+            <input id="seek" type="range" min="0" max="1" value="0" step=".01">
+            <small id="time" style="color:#7d93a6;">0:00 / 0:00</small>
+          </div>
+
+          <div class="panel-controls">
+            <div class="control-row">
+              <div>
+                <label for="method">Removal method</label>
+                <select id="method">
+                  <option value="fill">Soft fill — replace selected area</option>
+                  <option value="blur">Blur — obscure selected area</option>
+                  <option value="crop">Crop — remove bottom edge</option>
+                </select>
+                <p class="hint-text" id="method-hint">Rebuilds region using border colors. Best on smooth backgrounds.</p>
+              </div>
+              <div>
+                <label for="quality">Export resolution</label>
+                <select id="quality">
+                  <option value="1280">Up to 720p / 1280px</option>
+                  <option value="1920">Up to 1080p / 1920px</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="region-fields">
+              <label>Watermark region (% of frame)</label>
+              <div class="coords-grid">
+                <div><input id="rx" type="number" min="0" max="99" step=".1" value="78"></div>
+                <div><input id="ry" type="number" min="0" max="99" step=".1" value="87"></div>
+                <div><input id="rw" type="number" min="1" max="100" step=".1" value="20"></div>
+                <div><input id="rh" type="number" min="1" max="100" step=".1" value="10"></div>
+              </div>
+            </div>
+
+            <div id="crop-field" hidden style="margin-top: 10px;">
+              <label for="crop">Bottom crop: <span id="crop-value">12</span>%</label>
+              <input id="crop" type="range" min="1" max="40" value="12" style="width:100%; accent-color:#c7fb69;">
+            </div>
+
+            <div class="checkbox-row">
+              <label><input id="original" type="checkbox"> Compare original</label>
+              <label><input id="rights" type="checkbox" checked> I own or have permission to edit this file</label>
+            </div>
+
+            <div class="button-action-strip">
+              <button class="primary" id="export" type="button">Export edited file <span>↗</span></button>
+              <button class="btn-action-cancel" id="cancel" type="button" hidden>Cancel export</button>
+              <button class="btn-action-replace" id="replace" type="button">Choose another file</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="status" role="status" aria-live="polite" style="margin-top:12px; font-size:12px; color:#7d93a6;"></div>
+        <div id="progress" hidden style="margin-top:12px;">
+          <progress id="progress-bar" max="100" value="0"></progress>
+        </div>
+
+        <div id="output" class="download-success-msg" hidden>
+          <span id="output-note">✔ File downloaded successfully!</span>
+          <a id="download" download>Download again ↓</a>
+        </div>
+
+        <div class="studiobottom">
+          <span>⌁ No upload. No waiting in a queue.</span>
+          <span>Fast Browser Export</span>
+        </div>
+      </div>
+      <p class="workspacefoot">Visible logos only. Results vary by file. <a href="https://digvibes.com/how-to-remove-gemini-watermark/#limits">What can be removed?</a></p>
+    </section>
+  </main>
+
+  <footer>
+    <div>© 2026 <a href="https://digvibes.com/">DigVibes</a>. Independent tool.</div>
+    <nav>
+      <a href="https://digvibes.com/tools/">All tools</a>
+      <a href="https://digvibes.com/privacy/">Privacy</a>
+      <a href="https://digvibes.com/terms/">Terms</a>
+    </nav>
+  </footer>
+
+  <video id="source-video" playsinline preload="metadata" hidden></video>
+
+  <script>
+  (() => {
+    'use strict';
+    const $ = id => document.getElementById(id);
+    const video = $('source-video'), preview = $('preview'), pctx = preview.getContext('2d');
+    const source = document.createElement('canvas'), ctx = source.getContext('2d', {willReadFrequently:true});
+    const result = document.createElement('canvas'), rctx = result.getContext('2d');
+    const buffer = document.createElement('canvas'), bctx = buffer.getContext('2d');
+    const state = {file:null,image:null,isVideo:false,url:null,outURL:null,loaded:false,busy:false,cancelled:false,region:{x:.78,y:.87,w:.2,h:.1},raf:0,audioContext:null,audioSource:null,audioDest:null,drawStart:null};
+    
+    function status(text,error=false){$('status').textContent=text;$('status').style.color=error?'#ff7b72':'#7d93a6'}
+    function releaseOutput(){if(state.outURL)URL.revokeObjectURL(state.outURL);state.outURL=null;$('output').hidden=true;$('download').removeAttribute('href')}
+    function invalidate(){
+      releaseOutput();
+      const canExport = state.loaded && !state.busy && ($('rights') ? $('rights').checked : true);
+      $('export').disabled = !canExport;
+    }
+    function time(s){return Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0')}
+    function syncCoords(){const r=state.region;['x','y','w','h'].forEach(k=>$('r'+k).value=(r[k]*100).toFixed(1))}
+    function normalize(r){r.x=Math.max(0,Math.min(.99,r.x));r.y=Math.max(0,Math.min(.99,r.y));r.w=Math.max(.01,Math.min(1-r.x,r.w));r.h=Math.max(.01,Math.min(1-r.y,r.h));return r}
+    function dimensions(){const w=state.isVideo?video.videoWidth:state.image.naturalWidth,h=state.isVideo?video.videoHeight:state.image.naturalHeight;const scale=Math.min(1,Number($('quality').value)/Math.max(w,h));return {w:Math.max(2,Math.round(w*scale)),h:Math.max(2,Math.round(h*scale))}}
+
+    function fillRegion(rect){
+      const d=ctx.getImageData(0,0,source.width,source.height),src=d.data,W=source.width,H=source.height;
+      const patch=rctx.createImageData(rect.w,rect.h),dst=patch.data;
+      const left=Math.max(0,rect.x-1),right=Math.min(W-1,rect.x+rect.w),top=Math.max(0,rect.y-1),bottom=Math.min(H-1,rect.y+rect.h);
+      for(let y=0;y<rect.h;y++)for(let x=0;x<rect.w;x++){
+        const tx=(x+1)/(rect.w+1),ty=(y+1)/(rect.h+1),i=(y*rect.w+x)*4;
+        const li=((rect.y+y)*W+left)*4,ri=((rect.y+y)*W+right)*4,ti=(top*W+rect.x+x)*4,bi=(bottom*W+rect.x+x)*4;
+        const wx=1/Math.max(.01,Math.min(tx,1-tx)),wy=1/Math.max(.01,Math.min(ty,1-ty));
+        for(let c=0;c<3;c++)dst[i+c]=((src[li+c]*(1-tx)+src[ri+c]*tx)*wx+(src[ti+c]*(1-ty)+src[bi+c]*ty)*wy)/(wx+wy);
+        dst[i+3]=src[((rect.y+y)*W+rect.x+x)*4+3];
+      }
+      rctx.putImageData(patch,rect.x,rect.y);
+    }
+
+    function render(drawSelection=true){
+      if(!state.loaded)return;
+      const {w,h}=dimensions();if(source.width!==w||source.height!==h){source.width=w;source.height=h}
+      ctx.drawImage(state.isVideo?video:state.image,0,0,w,h);
+      const crop=$('method').value==='crop',outH=crop?Math.max(2,Math.floor(h*(1-Number($('crop').value)/100))):h;
+      if(result.width!==w||result.height!==outH){result.width=w;result.height=outH}
+      rctx.drawImage(source,0,0,w,outH,0,0,w,outH);
+      const r=state.region,x=Math.min(w-1,Math.floor(r.x*w)),y=Math.min(h-1,Math.floor(r.y*h));
+      const rect={x,y,w:Math.max(1,Math.min(w-x,Math.round(r.w*w))),h:Math.max(1,Math.min(h-y,Math.round(r.h*h)))};
+      if(!crop&&$('method').value==='fill')fillRegion(rect);
+      if(!crop&&$('method').value==='blur'){
+        const pad=24,bx=Math.max(0,x-pad),by=Math.max(0,y-pad),bw=Math.min(w-bx,rect.w+pad*2),bh=Math.min(h-by,rect.h+pad*2);
+        buffer.width=bw;buffer.height=bh;bctx.filter='blur(12px)';bctx.drawImage(source,bx,by,bw,bh,0,0,bw,bh);bctx.filter='none';
+        rctx.drawImage(buffer,x-bx,y-by,rect.w,rect.h,x,y,rect.w,rect.h);
+      }
+      if(!drawSelection)return;
+      const original=$('original').checked,pw=w,ph=original?h:outH;
+      if(preview.width!==pw||preview.height!==ph){preview.width=pw;preview.height=ph}
+      pctx.drawImage(original?source:result,0,0);
+      if(!crop){
+        pctx.strokeStyle='#c7fb69';pctx.lineWidth=Math.max(2,w/500);pctx.setLineDash([w/90,w/150]);
+        pctx.strokeRect(x,y,rect.w,rect.h);pctx.setLineDash([]);
+      }
+      $('view-label').textContent=original?'ORIGINAL · DRAG TO SELECT':'EDITED PREVIEW · DRAG TO SELECT';
+      if(state.isVideo){$('seek').value=video.currentTime;$('time').textContent=time(video.currentTime)+' / '+time(video.duration)}
+    }
+
+    function loop(){render();if(!video.paused&&!video.ended&&!state.busy)state.raf=requestAnimationFrame(loop)}
+    function playPause(){if(!state.loaded||state.busy)return;if(video.paused){video.play().then(()=>{$('play').textContent='Pause Ⅱ';cancelAnimationFrame(state.raf);loop()}).catch(()=>status('The browser could not play this file.',true))}else{video.pause();$('play').textContent='Play ▶'}}
+    
+    async function load(file){
+      if(!file||state.busy)return;
+      if(file.size>200*1024*1024){status('This file is larger than 200 MB.',true);return}
+      const image=/\.(png|jpe?g|webp)$/i.test(file.name),isVideo=/\.(mp4|webm|mov)$/i.test(file.name);
+      if(!image&&!isVideo){status('Choose an MP4, WebM, MOV, PNG, JPG, or WebP file.',true);return}
+      video.pause();cancelAnimationFrame(state.raf);state.loaded=false;invalidate();$('editor').hidden=true;$('dropzone').hidden=false;
+      if(state.url)URL.revokeObjectURL(state.url);state.url=URL.createObjectURL(file);state.file=file;state.isVideo=isVideo;status('Opening your file…');
+      try{
+        if(isVideo){
+          await new Promise((resolve,reject)=>{video.onloadeddata=resolve;video.onerror=()=>reject(new Error('This browser cannot decode the video.'));video.src=state.url;video.load()});
+          video.onloadeddata=null;video.onerror=null;
+          if(!Number.isFinite(video.duration)||video.duration<=0)throw new Error('Unsupported duration.');
+          if(video.duration>180)throw new Error('Choose a clip of 3 minutes or less for browser export.');
+          video.currentTime=0;$('seek').max=video.duration;
+        }else{
+          state.image=new Image();await new Promise((resolve,reject)=>{state.image.onload=resolve;state.image.onerror=()=>reject(new Error('Could not decode this image.'));state.image.src=state.url});
+          if(state.image.naturalWidth*state.image.naturalHeight>25000000)throw new Error('Choose an image of 25 megapixels or less.');
+        }
+        state.loaded=true;state.region={x:.78,y:.87,w:.2,h:.1};syncCoords();$('original').checked=false;$('play').textContent='Play ▶';
+        $('editor').hidden=false;$('dropzone').hidden=true;$('timeline').hidden=!isVideo;$('filename').textContent=file.name;
+        const w=isVideo?video.videoWidth:state.image.naturalWidth,h=isVideo?video.videoHeight:state.image.naturalHeight;
+        $('dimensions').textContent=w+' × '+h+(isVideo?' · '+time(video.duration):'');
+        render();status('Drag a rectangle over the full watermark, then check preview.');invalidate();
+      }catch(e){state.loaded=false;video.onerror=null;status(e.message,true)}finally{$('file').value=''}
+    }
+
+    function point(e){const box=preview.getBoundingClientRect();return{x:Math.max(0,Math.min(1,(e.clientX-box.left)/box.width)),y:Math.max(0,Math.min(1,(e.clientY-box.top)/box.height))}}
+    preview.addEventListener('pointerdown',e=>{if(state.busy||!state.loaded||$('method').value==='crop')return;video.pause();$('play').textContent='Play ▶';state.drawStart=point(e);preview.setPointerCapture(e.pointerId);invalidate()});
+    preview.addEventListener('pointermove',e=>{if(!state.drawStart)return;const q=point(e),s=state.drawStart;state.region=normalize({x:Math.min(s.x,q.x),y:Math.min(s.y,q.y),w:Math.abs(q.x-s.x),h:Math.abs(q.y-s.y)});syncCoords();render()});
+    function endDraw(){state.drawStart=null}preview.addEventListener('pointerup',endDraw);preview.addEventListener('pointercancel',endDraw);
+
+    ['rx','ry','rw','rh'].forEach(id=>$(id).addEventListener('input',()=>{const r={};['x','y','w','h'].forEach(k=>{const n=Number($('r'+k).value);r[k]=Number.isFinite(n)?n/100:state.region[k]});state.region=normalize(r);invalidate();render()}));
+    ['rx','ry','rw','rh'].forEach(id=>$(id).addEventListener('change',syncCoords));
+    
+    $('method').addEventListener('change',()=>{
+      const crop=$('method').value==='crop';
+      $('region-fields').hidden=crop;
+      $('crop-field').hidden=!crop;
+      invalidate();render();
+    });
+    $('quality').addEventListener('change',()=>{invalidate();render()});
+    $('crop').addEventListener('input',()=>{$('crop-value').textContent=$('crop').value;invalidate();render()});
+    $('original').addEventListener('change',()=>render());
+    if($('rights')) $('rights').addEventListener('change',()=>invalidate());
+    
+    $('choose').onclick=()=>$('file').click();
+    $('replace').onclick=()=>$('file').click();
+    $('file').onchange=e=>load(e.target.files[0]);
+    
+    ['dragenter','dragover'].forEach(ev=>$('dropzone').addEventListener(ev,e=>{e.preventDefault();$('dropzone').classList.add('dragover')}));
+    ['dragleave','drop'].forEach(ev=>$('dropzone').addEventListener(ev,e=>{e.preventDefault();$('dropzone').classList.remove('dragover')}));
+    $('dropzone').addEventListener('drop',e=>load(e.dataTransfer.files[0]));
+    
+    $('play').onclick=playPause;
+    $('seek').oninput=()=>{if(state.busy)return;video.pause();$('play').textContent='Play ▶';video.currentTime=Number($('seek').value)};
+    video.addEventListener('seeked',()=>render());
+    video.addEventListener('ended',()=>{$('play').textContent='Play ▶';render()});
+
+    function setBusy(busy){
+      state.busy=busy;
+      $('cancel').hidden=!busy;
+      $('progress').hidden=!busy;
+      $('export').disabled=busy||!state.loaded;
+      $('replace').disabled=busy;
+      ['method','quality','rx','ry','rw','rh','crop','original','seek','play'].forEach(id=>{
+        if($(id)) $(id).disabled=busy;
+      });
+    }
+    
+    function showOutput(blob){
+      if(!blob||blob.size===0)throw new Error('Empty export received.');
+      releaseOutput();
+      state.outURL=URL.createObjectURL(blob);
+      const image=!state.isVideo,ext=image?'png':blob.type.includes('mp4')?'mp4':'webm';
+      const name=state.file.name.replace(/\.[^.]+$/,'').replace(/[^a-zA-Z0-9_-]/g,'-')+'-edited.'+ext;
+      
+      $('download').href=state.outURL;
+      $('download').download=name;
+      
+      const a = document.createElement('a');
+      a.href = state.outURL;
+      a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+
+      $('output-note').textContent='✔ ' + name + ' (' + (blob.size/1024/1024).toFixed(2) + ' MB) downloaded!';
+      $('output').hidden=false;
+      status('Export complete! File has been downloaded.');
+    }
+
+    async function ensureAudio(){
+      const AudioContext=window.AudioContext||window.webkitAudioContext;if(!AudioContext)throw new Error('Web Audio unavailable.');
+      if(!state.audioContext){state.audioContext=new AudioContext();state.audioSource=state.audioContext.createMediaElementSource(video);state.audioDest=state.audioContext.createMediaStreamDestination();state.audioSource.connect(state.audioDest);state.audioSource.connect(state.audioContext.destination)}
+      await state.audioContext.resume();return state.audioDest.stream.getAudioTracks();
+    }
+
+    function rewind(){return new Promise((resolve,reject)=>{if(video.currentTime===0){resolve();return}const t=setTimeout(()=>{video.removeEventListener('seeked',done);reject(new Error('Rewind failed.'))},10000);function done(){clearTimeout(t);resolve()}video.addEventListener('seeked',done,{once:true});video.currentTime=0})}
+
+    $('export').onclick=async()=>{
+      if(!state.loaded||state.busy)return;
+      releaseOutput();video.pause();cancelAnimationFrame(state.raf);$('play').textContent='Play ▶';state.cancelled=false;
+      if(!state.isVideo){
+        setBusy(true);status('Creating edited PNG…');render(false);
+        result.toBlob(blob=>{try{showOutput(blob)}catch(e){status(e.message,true)}finally{setBusy(false)}},'image/png');
+        return;
+      }
+      if(!window.MediaRecorder||!result.captureStream){status('Video export not supported in this browser.',true);return}
+      let recorder=null,stream=null,anim=0;setBusy(true);
+      try{
+        const audioTracks=await ensureAudio();setBusy(true);$('progress-bar').value=0;await rewind();render(false);
+        stream=result.captureStream(30);audioTracks.forEach(t=>stream.addTrack(t));
+        const candidates=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/webm;codecs=vp8,opus','video/webm','video/mp4'];
+        const mime=candidates.find(t=>MediaRecorder.isTypeSupported(t));
+        if(!mime)throw new Error('No supported video format found.');
+        recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:Number($('quality').value)===1920?8000000:5000000,audioBitsPerSecond:128000});
+        const chunks=[];recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+        const finished=new Promise((resolve,reject)=>{recorder.onstop=()=>resolve(new Blob(chunks,{type:recorder.mimeType}));recorder.onerror=e=>reject(e.error||new Error('Recording failed.'))});
+        function stop(){if(recorder.state!=='inactive')recorder.stop()}
+        state.stopExport=()=>{state.cancelled=true;video.pause();stop()};
+        video.addEventListener('ended',stop,{once:true});
+        try{
+          recorder.start(250);status('Exporting in real time. Keep tab visible…');
+          function tick(){render(false);$('progress-bar').value=Math.min(100,video.currentTime/video.duration*100);if(recorder.state==='recording')anim=requestAnimationFrame(tick)}
+          tick();await video.play();const blob=await finished;
+          if(state.cancelled)status('Export cancelled.');else showOutput(blob);
+        }finally{video.removeEventListener('ended',stop)}
+      }catch(e){status('Export failed: '+e.message,true)}finally{
+        cancelAnimationFrame(anim);video.pause();if(recorder&&recorder.state!=='inactive')recorder.stop();if(stream)stream.getVideoTracks().forEach(t=>t.stop());state.stopExport=null;setBusy(false);render();
+      }
+    };
+
+    $('cancel').onclick=()=>state.stopExport&&state.stopExport();
+    document.addEventListener('visibilitychange',()=>{if(document.hidden&&state.busy&&state.stopExport){state.stopExport();status('Export cancelled because tab was hidden.',true)}});
+    window.addEventListener('beforeunload',e=>{if(state.busy){e.preventDefault();e.returnValue=''}});
+  })();
+  </script>
+</body>
+</html>
